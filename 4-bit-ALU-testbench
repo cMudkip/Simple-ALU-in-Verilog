@@ -1,0 +1,103 @@
+module tb;
+
+  // Inputs to the ALU (reg is so the testbech assigns them)
+    reg [3:0] a;
+    reg [3:0] b;
+    reg [2:0] op;
+
+    // Outputs from the ALU
+    wire [3:0] y;
+    wire       z;
+    wire       n;
+    wire       c;
+    wire       v;
+
+    // Create one copy of the ALU and connect its ports to our signals
+    alu4 instance1(
+        .a(a),
+        .b(b),
+        .op(op),
+        .y(y),
+        .z(z),
+        .n(n),
+        .c(c),
+        .v(v)
+    );
+
+    initial begin
+
+        // test 1: 5 + 3
+        a = 4'd5;
+        b = 4'd3;
+        op = 3'b000;
+        #10;                                // wait 10 time units
+        $display("ADD: y=%d z=%b n=%b c=%b v=%b", y, z, n, c, v);
+
+        // test 2: same inputs, now 5 - 3
+        op = 3'b001;
+        #10;
+        $display("SUB: y=%d z=%b n=%b c=%b v=%b", y, z, n, c, v);
+
+        // test 3: 5 - 6
+        a = 4'd5;
+        b = 4'd6;
+        op = 3'b001;
+        #10;
+        $display("SUB: y=%d (signed: %0d) z=%b n=%b c=%b v=%b", y, $signed(y), z, n, c, v);
+        
+      	// test 4: AND with 1001 and 0101 - should return 0001 or 1
+      	a  = 4'b1001;
+      	b  = 4'b0101;
+      	op = 3'b010;
+      	#10;
+      	$display("AND: y=%d z=%b n=%b c=%b v=%b", y, z, n, c, v);
+      	
+      	// test 5: OR with 1001 and 0101 - should return 1101 or 13
+      	a  = 4'b1001;
+      	b  = 4'b0101;
+      	op = 3'b011;
+      	#10;
+      	$display("OR: y=%d z=%b n=%b c=%b v=%b", y, z, n, c, v);
+      	
+      	// test 6: XOR with 1001 and 0101 - should return 1100 or 12
+      	a  = 4'b1001;
+      	b  = 4'b0101;
+      	op = 3'b100;
+      	#10;
+      	$display("XOR: y=%d z=%b n=%b c=%b v=%b", y, z, n, c, v);
+      
+      	// test 7: NOT with 1001 - should return 0110 or 6
+      	a = 4'b1001;
+      	op = 3'b101;
+      	#10;
+      	$display("NOT: y=%d z=%b n=%b c=%b v=%b", y, z, n, c, v);
+      
+      	// test 8: SHIFT LEFT with 0110 - should return 1100 or 12
+      	a = 4'b0110;
+      	op = 3'b110;
+      	#10;
+        $display("SHIFT LEFT: y=%d z=%b n=%b c=%b v=%b", y, z, n, c, v);
+        
+      	// test 9: SHIFT LEFT with 1010 - instead of 10100, because this is 4 bits wide it gets cut off and is instead 0100 or 4
+      	a = 4'b1010;
+      	op = 3'b110;
+      	#10;
+        $display("SHIFT LEFT: y=%d z=%b n=%b c=%b v=%b", y, z, n, c, v);
+      
+      	// test 10: SHIFT RIGHT: with 0110 - should return 0011 or 3
+        a = 4'b0110;
+      	op = 3'b111;
+      	#10;
+        $display("SHIFT LEFT: y=%d z=%b n=%b c=%b v=%b", y, z, n, c, v);
+      
+      	// test 11: SHIFT RIGHT: with 0101 - should return 0010 or 2 since the last digit gets cut off
+        a = 4'b0101;
+      	op = 3'b111;
+      	#10;
+        $display("SHIFT LEFT: y=%d z=%b n=%b c=%b v=%b", y, z, n, c, v);
+      
+      
+        $finish;
+    end
+
+endmodule
